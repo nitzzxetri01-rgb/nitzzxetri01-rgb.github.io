@@ -1,6 +1,12 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+} from 'lucide-react';
 import { portfolioData, type ServiceId } from '../../data/portfolioData';
 import { AnimatedServiceIcon } from '../common/AnimatedServiceIcon';
 import { EditorialIcon } from '../common/EditorialIcon';
@@ -20,16 +26,157 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   onToggleDrawer,
   onInquireService,
 }) => {
+  const services = portfolioData.services;
   const activeService =
-    portfolioData.services.find((s) => s.id === activeServiceId) ??
-    portfolioData.services[1];
+    services.find((s) => s.id === activeServiceId) ?? services[1];
 
-  const handleCardClick = (serviceId: ServiceId) => {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const slideRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const hasMountedRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+  const isProgrammaticScrollRef = useRef(false);
+  const scrollResetTimerRef = useRef<number | null>(null);
+
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [hasOverflowRight, setHasOverflowRight] = useState(true);
+  const [prevServiceId, setPrevServiceId] = useState<ServiceId>(activeServiceId);
+
+  if (activeServiceId !== prevServiceId) {
+    setPrevServiceId(activeServiceId);
+    const nextIndex = services.findIndex((s) => s.id === activeServiceId);
+    if (nextIndex >= 0) {
+      setActiveSlideIndex(nextIndex);
+    }
+  }
+
+  const syncSlideState = useCallback((updateIndex: boolean) => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const scrollLeft = track.scrollLeft;
+
+    setHasOverflowRight(maxScroll > 4 && scrollLeft < maxScroll - 4);
+
+    if (!updateIndex || isProgrammaticScrollRef.current) return;
+
+    if (maxScroll <= 4) {
+      setActiveSlideIndex(0);
+      return;
+    }
+
+    const firstEl = slideRefs.current[0];
+    const baseOffset = firstEl ? firstEl.offsetLeft : 0;
+
+    let closestIndex = 0;
+    let smallestDistance = Number.POSITIVE_INFINITY;
+
+    slideRefs.current.forEach((el, idx) => {
+      if (!el) return;
+      const distance = Math.abs(el.offsetLeft - baseOffset - scrollLeft);
+      if (distance < smallestDistance) {
+        smallestDistance = distance;
+        closestIndex = idx;
+      }
+    });
+
+    setActiveSlideIndex(closestIndex);
+  }, []);
+
+  const scrollToSlide = useCallback(
+    (index: number, behavior: ScrollBehavior = 'smooth') => {
+      const track = trackRef.current;
+      const target = slideRefs.current[index];
+      const first = slideRefs.current[0];
+      if (!track || !target || !first) return;
+
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll <= 4) return;
+
+      const left = Math.min(
+        maxScroll,
+        Math.max(0, target.offsetLeft - first.offsetLeft),
+      );
+
+      isProgrammaticScrollRef.current = true;
+      if (scrollResetTimerRef.current !== null) {
+        window.clearTimeout(scrollResetTimerRef.current);
+      }
+
+      // If scrollLeft is already at the clamped position (e.g. tablet showing
+      // cards 04 & 05 side-by-side at maxScroll), still refresh fade state.
+      if (Math.abs(track.scrollLeft - left) <= 2) {
+        setHasOverflowRight(left < maxScroll - 4);
+        scrollResetTimerRef.current = window.setTimeout(() => {
+          isProgrammaticScrollRef.current = false;
+          scrollResetTimerRef.current = null;
+        }, 120);
+        return;
+      }
+
+      track.scrollTo({ left, behavior });
+      scrollResetTimerRef.current = window.setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+        scrollResetTimerRef.current = null;
+        syncSlideState(false);
+      }, 550);
+    },
+    [syncSlideState],
+  );
+
+  const handleTrackScroll = useCallback(() => {
+    if (rafRef.current !== null) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      syncSlideState(true);
+    });
+  }, [syncSlideState]);
+
+  useEffect(() => {
+    const handleResize = () => syncSlideState(false);
+    syncSlideState(false);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+      if (scrollResetTimerRef.current !== null) {
+        window.clearTimeout(scrollResetTimerRef.current);
+      }
+    };
+  }, [syncSlideState]);
+
+  // Keep the horizontal slide track synced when activeServiceId changes externally
+  // (e.g. from the Hero orbit or "Back to Web Development" button).
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    const targetIndex = services.findIndex((s) => s.id === activeServiceId);
+    if (targetIndex >= 0) {
+      scrollToSlide(targetIndex);
+    }
+  }, [activeServiceId, scrollToSlide, services]);
+
+  const handleCardClick = (serviceId: ServiceId, index: number) => {
+    setActiveSlideIndex(index);
+    scrollToSlide(index);
     if (serviceId === activeServiceId && isDrawerOpen) {
       onToggleDrawer(false);
     } else {
       onChangeService(serviceId);
       onToggleDrawer(true);
+    }
+  };
+
+  const handleStepSlide = (targetIndex: number) => {
+    const clamped = Math.max(0, Math.min(services.length - 1, targetIndex));
+    setActiveSlideIndex(clamped);
+    scrollToSlide(clamped);
+    if (isDrawerOpen) {
+      onChangeService(services[clamped].id);
     }
   };
 
@@ -44,7 +191,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
         transition={{ duration: 0.55 }}
-        className="mb-9 flex flex-wrap items-end justify-between gap-4 sm:mb-10"
+        className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10"
       >
         <div>
           <h2 className="font-display text-[clamp(2.1rem,3.4vw,3rem)] leading-none tracking-[0.04em] text-[#EAE0D5] uppercase">
@@ -58,81 +205,164 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </p>
       </motion.div>
 
-      {/* 5 Animated Service Cards: 1-col mobile, balanced 2-col tablet (5th full width), 5-col desktop */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-        {portfolioData.services.map((service, index) => {
-          const isActive = service.id === activeServiceId && isDrawerOpen;
-          const isWebDefault = service.id === 'web';
+      {/* 5 Service Cards: horizontal snap-scroll slides on mobile/tablet, 5-col grid on desktop */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.5 }}
+        className="relative"
+      >
+        {/* Subtle right-edge fade hint on mobile/tablet when more slides lie ahead */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 -right-4 z-10 w-10 bg-gradient-to-l from-[#0B090A] to-transparent transition-opacity duration-300 sm:-right-8 sm:w-14 lg:hidden ${
+            hasOverflowRight ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
 
-          return (
-            <motion.button
-              key={service.id}
-              type="button"
-              onClick={() => handleCardClick(service.id)}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, delay: index * 0.05 }}
-              aria-expanded={isActive}
-              aria-controls="service-capabilities-panel"
-              className={`group relative flex h-full min-h-[44px] cursor-pointer flex-col justify-between p-5 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C82333] sm:p-6 md:last:col-span-2 lg:last:col-span-1 ${
-                isActive ? 'editorial-card-active' : 'editorial-card'
-              }`}
-            >
-              {/* Active top crimson indicator */}
-              <span
-                className={`absolute inset-x-0 top-0 h-[2px] bg-[#C82333] transition-opacity duration-300 ${
-                  isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'
+        <div
+          ref={trackRef}
+          onScroll={handleTrackScroll}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Core service disciplines"
+          className="no-scrollbar relative -mx-4 flex snap-x snap-mandatory items-stretch gap-3.5 overflow-x-auto scroll-pl-4 scroll-smooth px-4 pb-1 sm:-mx-8 sm:gap-4 sm:scroll-pl-8 sm:px-8 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0"
+        >
+          {services.map((service, index) => {
+            const isActive = service.id === activeServiceId && isDrawerOpen;
+            const isWebDefault = service.id === 'web';
+
+            return (
+              <button
+                key={service.id}
+                ref={(el) => {
+                  slideRefs.current[index] = el;
+                }}
+                type="button"
+                onClick={() => handleCardClick(service.id, index)}
+                aria-expanded={isActive}
+                aria-controls="service-capabilities-panel"
+                className={`group relative flex min-h-[236px] w-[84%] max-w-[330px] shrink-0 snap-start cursor-pointer flex-col justify-between self-stretch p-5 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C82333] sm:p-6 md:w-[calc(46%-0.5rem)] md:max-w-none lg:min-h-0 lg:w-auto lg:shrink lg:p-4 xl:p-5 2xl:p-6 ${
+                  isActive ? 'editorial-card-active' : 'editorial-card'
                 }`}
-                aria-hidden="true"
-              />
+              >
+                {/* Active top crimson indicator */}
+                <span
+                  className={`absolute inset-x-0 top-0 h-[2px] bg-[#C82333] transition-opacity duration-300 ${
+                    isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'
+                  }`}
+                  aria-hidden="true"
+                />
 
-              <div>
-                <div className="mb-5 flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center border border-white/[0.08] bg-[#0B090A]/85 transition-colors group-hover:border-[#9E1B24]/60">
-                    <AnimatedServiceIcon
-                      serviceId={service.id}
-                      icon={service.icon}
-                      active={isActive}
-                      className="h-5 w-5 text-[#C82333]"
-                    />
+                <div>
+                  <div className="mb-5 flex items-center justify-between">
+                    <div className="flex h-11 w-11 items-center justify-center border border-white/[0.08] bg-[#0B090A]/85 transition-colors group-hover:border-[#9E1B24]/60">
+                      <AnimatedServiceIcon
+                        serviceId={service.id}
+                        icon={service.icon}
+                        active={isActive}
+                        className="h-5 w-5 text-[#C82333]"
+                      />
+                    </div>
+                    <span className="font-display text-sm tracking-[0.12em] text-white/25 transition-colors group-hover:text-[#9E1B24]/85">
+                      0{index + 1}
+                    </span>
                   </div>
-                  <span className="font-display text-sm tracking-[0.12em] text-white/25 transition-colors group-hover:text-[#9E1B24]/85">
-                    0{index + 1}
-                  </span>
+
+                  <h3 className="font-display text-[1.22rem] leading-[1.1] tracking-[0.04em] text-[#EAE0D5] uppercase">
+                    {service.title}
+                  </h3>
+
+                  <p className="mt-3 text-[13px] leading-[1.58] text-[#9E938E]">
+                    {service.summary}
+                  </p>
                 </div>
 
-                <h3 className="font-display text-[1.22rem] leading-[1.1] tracking-[0.04em] text-[#EAE0D5] uppercase">
-                  {service.title}
-                </h3>
+                <div className="mt-6 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-3.5 text-[10px] font-medium tracking-[0.16em] uppercase lg:tracking-[0.07em] 2xl:tracking-[0.14em]">
+                  <span
+                    className={
+                      isActive
+                        ? 'text-[#EAE0D5]'
+                        : isWebDefault
+                          ? 'text-[#C82333]'
+                          : 'text-[#9E938E] group-hover:text-[#EAE0D5]'
+                    }
+                  >
+                    {service.ctaLabel ?? 'View Capabilities'}
+                  </span>
+                  {isActive ? (
+                    <ChevronUp className="h-4 w-4 shrink-0 text-[#C82333]" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 shrink-0 text-[#9E938E] transition-transform group-hover:translate-y-0.5 group-hover:text-[#C82333]" />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+          {/* Ensure clean trailing margin after last slide in horizontal scroll */}
+          <span className="-ml-3.5 w-[1px] shrink-0 sm:-ml-4 lg:hidden" aria-hidden="true" />
+        </div>
 
-                <p className="mt-3 text-[13px] leading-[1.58] text-[#9E938E]">
-                  {service.summary}
-                </p>
-              </div>
+        {/* Editorial Slide Controls (mobile & tablet only) */}
+        <div className="mt-4 flex items-center justify-between gap-4 border-t border-white/[0.06] pt-3.5 lg:hidden">
+          <div className="flex items-center gap-3.5">
+            <span
+              className="font-display text-[13px] tracking-[0.14em] text-[#EAE0D5] tabular-nums"
+              aria-live="polite"
+            >
+              0{activeSlideIndex + 1}
+              <span className="mx-1.5 text-white/20">/</span>
+              <span className="text-[#6E6561]">0{services.length}</span>
+            </span>
 
-              <div className="mt-6 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-[10px] font-medium tracking-[0.16em] uppercase">
-                <span
-                  className={
-                    isActive
-                      ? 'text-[#EAE0D5]'
-                      : isWebDefault
-                        ? 'text-[#C82333]'
-                        : 'text-[#9E938E] group-hover:text-[#EAE0D5]'
-                  }
-                >
-                  {service.ctaLabel ?? 'View Capabilities'}
-                </span>
-                {isActive ? (
-                  <ChevronUp className="h-4 w-4 text-[#C82333]" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-[#9E938E] transition-transform group-hover:translate-y-0.5 group-hover:text-[#C82333]" />
-                )}
-              </div>
-            </motion.button>
-          );
-        })}
-      </div>
+            <div
+              className="flex items-center gap-1.5"
+              role="group"
+              aria-label="Service slide indicators"
+            >
+              {services.map((service, index) => {
+                const isCurrent = index === activeSlideIndex;
+                return (
+                  <button
+                    key={service.id}
+                    type="button"
+                    aria-current={isCurrent ? 'true' : undefined}
+                    aria-label={`Show slide 0${index + 1}: ${service.title}`}
+                    onClick={() => handleStepSlide(index)}
+                    className={`h-[3px] cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C82333] ${
+                      isCurrent
+                        ? 'w-7 bg-[#C82333]'
+                        : 'w-3 bg-white/[0.18] hover:bg-white/[0.38]'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleStepSlide(activeSlideIndex - 1)}
+              disabled={activeSlideIndex === 0}
+              aria-label="Previous service slide"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-white/[0.12] bg-[#151112] text-[#EAE0D5] transition-colors hover:border-[#C82333] hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/[0.12]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStepSlide(activeSlideIndex + 1)}
+              disabled={activeSlideIndex === services.length - 1}
+              aria-label="Next service slide"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-white/[0.12] bg-[#151112] text-[#EAE0D5] transition-colors hover:border-[#C82333] hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/[0.12]"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </motion.div>
 
       {/* Dedicated Expandable Capabilities Showcase Panel */}
       <AnimatePresence initial={false}>
