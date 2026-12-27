@@ -7,14 +7,7 @@ export const TopMicroBar: React.FC = () => {
 
   return (
     <header className="border-b border-white/[0.08] px-4 py-2.5 sm:px-8 sm:py-3 lg:px-12">
-      <div className="flex items-center justify-between gap-2">
-        <a
-          href="#top"
-          className="text-[10px] font-medium tracking-[0.22em] text-[#EAE0D5]/88 uppercase whitespace-nowrap transition-colors hover:text-[#EAE0D5] sm:text-[11px] sm:tracking-[0.26em]"
-        >
-          {meta.topLeftLabel}
-        </a>
-
+      <div className="flex items-center justify-end gap-2">
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="flex items-center gap-2">
             <span

@@ -20,35 +20,35 @@ interface OrbitNodePosition {
 const orbitPositions: OrbitNodePosition[] = [
   {
     id: 'web',
-    desktopPos: 'top-[22%] -left-3 sm:top-[20%] sm:-left-6 lg:top-[24%] lg:-left-8',
+    desktopPos: 'top-[22%] left-1 sm:top-[22%] sm:-left-4 lg:top-[24%] lg:-left-6',
     floatY: [0, -6, 0],
     duration: 4.2,
     delay: 0,
   },
   {
     id: 'academic',
-    desktopPos: 'top-[52%] -left-4 sm:top-[50%] sm:-left-8 lg:top-[54%] lg:-left-11',
+    desktopPos: 'top-[50%] left-0 sm:top-[48%] sm:-left-6 lg:top-[50%] lg:-left-9',
     floatY: [0, 5, 0],
     duration: 4.8,
     delay: 0.4,
   },
   {
     id: 'graphic',
-    desktopPos: 'top-[38%] -right-3 sm:top-[42%] sm:-right-7 lg:top-[42%] lg:-right-9',
+    desktopPos: 'top-[40%] right-0 sm:top-[42%] sm:-right-6 lg:top-[42%] lg:-right-12',
     floatY: [0, -5, 0],
     duration: 4.4,
     delay: 0.8,
   },
   {
     id: 'animation',
-    desktopPos: 'bottom-[15%] -left-1 sm:bottom-[14%] sm:-left-4 lg:bottom-[16%] lg:-left-5',
+    desktopPos: 'bottom-[14%] left-2 sm:bottom-[15%] sm:-left-2 lg:bottom-[16%] lg:-left-4',
     floatY: [0, -4, 0],
     duration: 3.9,
     delay: 0.2,
   },
   {
     id: 'automation',
-    desktopPos: 'bottom-[14%] -right-2 sm:bottom-[14%] sm:-right-5 lg:bottom-[14%] lg:-right-7',
+    desktopPos: 'bottom-[14%] right-1 sm:bottom-[15%] sm:-right-4 lg:bottom-[16%] lg:-right-6',
     floatY: [0, 6, 0],
     duration: 5.1,
     delay: 0.6,
@@ -67,10 +67,10 @@ export const KineticServiceOrbit: React.FC<KineticServiceOrbitProps> = ({
   const { personal, meta, services } = portfolioData;
 
   return (
-    <div className="relative mx-auto w-full max-w-[290px] sm:max-w-[350px] lg:max-w-[430px] xl:max-w-[460px]">
+    <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[420px] xl:max-w-[440px]">
       {/* Radiant crimson radial spotlight backdrop */}
       <div
-        className="pointer-events-none absolute top-[12%] left-1/2 h-[280px] w-[280px] -translate-x-1/2 rounded-full spotlight-crimson sm:h-[380px] sm:w-[380px] lg:h-[490px] lg:w-[490px]"
+        className="pointer-events-none absolute top-[12%] left-1/2 h-[290px] w-[290px] -translate-x-1/2 rounded-full spotlight-crimson sm:h-[380px] sm:w-[380px] lg:h-[460px] lg:w-[460px]"
         aria-hidden="true"
       />
 
@@ -78,7 +78,7 @@ export const KineticServiceOrbit: React.FC<KineticServiceOrbitProps> = ({
       <svg
         viewBox="0 0 420 420"
         fill="none"
-        className="pointer-events-none absolute top-[4%] left-1/2 z-0 h-[92%] w-[92%] -translate-x-1/2"
+        className="pointer-events-none absolute top-[6%] left-1/2 z-0 h-[88%] w-[92%] -translate-x-1/2"
         aria-hidden="true"
       >
         {/* Outer dashed orbit track */}
@@ -119,15 +119,15 @@ export const KineticServiceOrbit: React.FC<KineticServiceOrbitProps> = ({
       {/* Slowly rotating circular text stamp on upper-right perimeter */}
       <RotatingStamp
         text={meta.stampText}
-        className="absolute top-[2%] right-[-0.35rem] z-30 sm:top-[3%] sm:right-[-1rem] lg:top-[5%] lg:right-[-1.5rem]"
+        className="absolute top-[2%] right-0 z-30 sm:top-[3%] sm:-right-3 lg:top-[5%] lg:-right-6"
       />
 
       {/* Transparent cutout portrait of Nitesh Chettri */}
-      <div className="relative z-10 flex aspect-[1/1.05] w-full items-end justify-center pt-4">
+      <div className="relative z-10 flex h-[360px] w-full items-end justify-center pt-3 sm:h-[420px] lg:h-[465px] xl:h-[490px]">
         <img
           src={personal.heroPortrait}
           alt={`${personal.fullName} — transparent editorial portrait`}
-          className="cutout-bottom-fade relative z-10 h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,0.72)]"
+          className="cutout-bottom-fade relative z-10 h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_20px_38px_rgba(0,0,0,0.75)]"
         />
       </div>
 
