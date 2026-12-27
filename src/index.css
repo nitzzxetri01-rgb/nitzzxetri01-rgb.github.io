@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0b090a;
+  --bg-charcoal: #151112;
+  --bg-charcoal-elevated: #1c1618;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-hairline-strong: rgba(255, 255, 255, 0.14);
+  --border-crimson: rgba(168, 28, 38, 0.65);
+  --accent-crimson: #9e1b24;
+  --accent-crimson-bright: #c82333;
+  --text-ivory: #eae0d5;
+  --text-muted: #9e938e;
+  --text-subtle: #6e6561;
+  --spotlight-crimson: radial-gradient(
+    circle,
+    rgba(158, 27, 36, 0.5) 0%,
+    rgba(11, 9, 10, 0) 70%
+  );
+  --spotlight-crimson-soft: radial-gradient(
+    circle,
+    rgba(158, 27, 36, 0.34) 0%,
+    rgba(11, 9, 10, 0) 72%
+  );
+}
+
+@theme inline {
+  --color-obsidian: var(--bg-obsidian);
+  --color-charcoal: var(--bg-charcoal);
+  --color-charcoal-elevated: var(--bg-charcoal-elevated);
+  --color-crimson: var(--accent-crimson);
+  --color-crimson-bright: var(--accent-crimson-bright);
+  --color-ivory: var(--text-ivory);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-hairline: var(--border-hairline);
+
+  --font-display: "Anton", Impact, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--text-ivory);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--text-ivory);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  ::selection {
+    background-color: rgba(158, 27, 36, 0.65);
+    color: #eae0d5;
+  }
+}
+
+/* Subtle matte editorial film-grain overlay */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* Poster editorial card surface */
+.editorial-card {
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--border-hairline);
+  transition:
+    border-color 280ms ease,
+    background-color 280ms ease,
+    box-shadow 280ms ease,
+    transform 280ms ease;
+}
+
+.editorial-card:hover {
+  border-color: var(--border-crimson);
+  background-color: var(--bg-charcoal-elevated);
+  box-shadow: 0 0 28px -12px rgba(168, 28, 38, 0.5);
+}
+
+.editorial-card-active {
+  background-color: var(--bg-charcoal-elevated);
+  border-color: var(--border-crimson);
+  box-shadow: 0 0 32px -12px rgba(200, 35, 51, 0.52);
+}
+
+/* Soft radial crimson spotlight helpers */
+.spotlight-crimson {
+  background: var(--spotlight-crimson);
+}
+
+.spotlight-crimson-soft {
+  background: var(--spotlight-crimson-soft);
+}
+
+/* Soft subtle blueprint dot-grid for photo-free vector emblems */
+.editorial-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Soft crimson availability dot pulse */
+@keyframes crimson-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(200, 35, 51, 0.65);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 7px rgba(200, 35, 51, 0);
+    opacity: 0.85;
+  }
+}
+
+.animate-crimson-pulse {
+  animation: crimson-dot-pulse 2.2s ease-in-out infinite;
+}
+
+/* Slow circular rotation for hero text stamp */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 26s linear infinite;
+}
+
+/* Reverse subtle spin for concentric orbit ring */
+@keyframes spin-reverse-slow {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-spin-reverse-slow {
+  animation: spin-reverse-slow 40s linear infinite;
+}
+
+/* Seamless lower fade for transparent hero portrait cutout */
+.cutout-bottom-fade {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 84%,
+    rgba(0, 0, 0, 0.45) 95%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 84%,
+    rgba(0, 0, 0, 0.45) 95%,
+    transparent 100%
+  );
+}
+
+/* Hide scrollbars on mobile horizontal filter strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-spin-reverse-slow,
+  .animate-crimson-pulse {
+    animation: none;
+  }
+}
+
+/* Custom dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0b090a;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b2324;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9e1b24;
+}
