@@ -10,7 +10,7 @@ export type ServiceId =
 export type ProjectCategory =
   | 'All'
   | 'Web Dev'
-  | 'Academic'
+  | 'Content Writing'
   | 'Graphic Design'
   | 'Animation'
   | 'Automation';
@@ -143,7 +143,7 @@ export const portfolioData = {
     pillarHeadline: ['WEB', 'DESIGN', 'AI'],
     pillars: [
       'WEB DEVELOPMENT',
-      'ACADEMIC WRITING',
+      'CONTENT WRITING',
       'GRAPHIC DESIGN',
       'ANIMATION',
       'AUTOMATION WORKFLOWS',
@@ -189,14 +189,14 @@ export const portfolioData = {
   services: [
     {
       id: 'academic',
-      title: 'ACADEMIC WRITING',
-      shortTitle: 'Academic',
-      orbitLabel: 'Academic Writing',
+      title: 'CONTENT WRITING',
+      shortTitle: 'Content Writing',
+      orbitLabel: 'Content Writing',
       summary:
         'Research papers, dissertations, policy briefings, literature reviews, and distinction-grade APA/Harvard formatting.',
       icon: 'book',
       orbitIcon: 'feather',
-      drawerTitle: 'UNDER ACADEMIC WRITING — CAPABILITIES',
+      drawerTitle: 'UNDER CONTENT WRITING — CAPABILITIES',
       drawerSubtitle:
         'Methodologically rigorous scholarship shaped by public-policy research, corporate governance, and finance training.',
       subServices: [
@@ -460,7 +460,7 @@ export const portfolioData = {
   projectCategories: [
     'All',
     'Web Dev',
-    'Academic',
+    'Content Writing',
     'Graphic Design',
     'Animation',
     'Automation',
@@ -512,7 +512,7 @@ export const portfolioData = {
     {
       id: 'policy-research-dossier',
       title: 'Geopolitical Policy Monograph',
-      category: 'Academic',
+      category: 'Content Writing',
       wireframe: 'academic-monograph',
       year: '2025',
       client: 'Policy & Governance Research',
@@ -625,7 +625,7 @@ export const portfolioData = {
     ] as CredentialBadgeItem[],
     paragraphs: [
       'I bring together a rare multidisciplinary foundation: corporate governance and compliance training as a CS Professional, public-policy research experience as a Former Research Intern at the Ministry of External Affairs, and analytical grounding in finance (BBA Finance & NISM Series VIII) — all shaped by my roots as a Navodayan.',
-      'Today, I channel that research discipline into high-craft digital execution: responsive web platforms, academic writing, minimalist graphic systems, motion design, and AI-powered automation workflows built for founders, scholars, and global teams.',
+      'Today, I channel that research discipline into high-craft digital execution: responsive web platforms, content writing, minimalist graphic systems, motion design, and AI-powered automation workflows built for founders, scholars, and global teams.',
     ],
     strengths: [
       'Research-backed rigor',
