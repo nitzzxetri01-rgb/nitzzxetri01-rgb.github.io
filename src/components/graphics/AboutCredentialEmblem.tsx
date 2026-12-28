@@ -47,7 +47,7 @@ export const AboutCredentialEmblem: React.FC = () => {
             key={cred.id}
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.45, delay: index * 0.08 }}
             whileHover={{ y: -2 }}
             className="editorial-card group flex items-start gap-3 bg-[#0B090A]/85 p-3.5"

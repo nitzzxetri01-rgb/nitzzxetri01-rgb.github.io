@@ -9,6 +9,9 @@ import { AboutAndTools } from './components/sections/AboutAndTools';
 import { FooterSection } from './components/sections/FooterSection';
 import { ProjectModal } from './components/modals/ProjectModal';
 import { ContactModal } from './components/modals/ContactModal';
+import { ScrollProgressBar } from './components/common/ScrollProgressBar';
+import { AmbientCursorGlow } from './components/common/AmbientCursorGlow';
+import { DisciplineMarquee } from './components/common/DisciplineMarquee';
 
 export function App(): React.ReactElement {
   const [activeServiceId, setActiveServiceId] = useState<ServiceId>('web');
@@ -37,10 +40,12 @@ export function App(): React.ReactElement {
     <MotionConfig reducedMotion="user">
       {/* Subtle matte editorial film-grain overlay */}
       <div className="film-grain-overlay" aria-hidden="true" />
+      <ScrollProgressBar />
+      <AmbientCursorGlow />
 
-      <div className="min-h-screen overflow-x-hidden bg-[#0B090A] px-0 sm:px-3 md:px-5 lg:px-7">
+      <div className="min-h-screen overflow-x-clip bg-[#0B090A] px-0 sm:px-3 md:px-5 lg:px-7">
         {/* Framed Editorial Poster Shell */}
-        <div className="mx-auto max-w-[1440px] overflow-x-hidden border-x border-white/[0.08] bg-[#0B090A]">
+        <div className="relative z-20 mx-auto max-w-[1440px] overflow-x-clip border-x border-white/[0.08] bg-[#0B090A]/90">
           <TopMicroBar />
 
           <main>
@@ -48,6 +53,7 @@ export function App(): React.ReactElement {
               activeServiceId={activeServiceId}
               onSelectService={handleOrbitSelectService}
             />
+            <DisciplineMarquee />
             <ServicesSection
               activeServiceId={activeServiceId}
               isDrawerOpen={isDrawerOpen}

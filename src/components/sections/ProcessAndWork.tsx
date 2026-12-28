@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -11,6 +11,7 @@ import {
   type ProjectCategory,
   type ProjectItem,
 } from '../../data/portfolioData';
+import { handleSpotlightMove } from '../../utils/spotlight';
 import { EditorialIcon } from '../common/EditorialIcon';
 import { ProjectWireframe } from '../graphics/ProjectWireframe';
 
@@ -26,10 +27,17 @@ export const ProcessAndWork: React.FC<ProcessAndWorkProps> = ({
   const [showAllProjects, setShowAllProjects] = useState<boolean>(false);
 
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const processListRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<Array<HTMLElement | null>>([]);
   const rafRef = useRef<number | null>(null);
   const isProgrammaticScrollRef = useRef(false);
   const scrollResetTimerRef = useRef<number | null>(null);
+
+  const { scrollYProgress: processProgress } = useScroll({
+    target: processListRef,
+    offset: ['start 80%', 'end 60%'],
+  });
+  const timelineScaleY = useTransform(processProgress, [0, 1], [0, 1]);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [hasOverflowRight, setHasOverflowRight] = useState(false);
@@ -209,10 +217,29 @@ export const ProcessAndWork: React.FC<ProcessAndWorkProps> = ({
           <h2 className="font-display text-[clamp(2rem,3vw,2.7rem)] leading-none tracking-[0.04em] text-[#EAE0D5] uppercase">
             MY PROCESS
           </h2>
-          <div className="mt-3 h-[2px] w-12 bg-[#9E1B24]" aria-hidden="true" />
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-3 h-[2px] w-12 origin-left bg-[#9E1B24]"
+            aria-hidden="true"
+          />
         </motion.div>
 
-        <ol className="mt-9 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-1 lg:gap-5">
+        <div ref={processListRef} className="relative mt-9">
+          {/* Vertical scroll-progress rail on single-column stacked views */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2 bottom-2 left-[14px] w-[1px] bg-white/[0.08] md:hidden lg:block"
+          >
+            <motion.div
+              style={{ scaleY: timelineScaleY }}
+              className="h-full w-full origin-top bg-gradient-to-b from-[#C82333] via-[#9E1B24] to-[#C82333]"
+            />
+          </div>
+
+          <ol className="grid grid-cols-1 gap-6 pl-8 md:grid-cols-2 md:pl-0 lg:grid-cols-1 lg:gap-5 lg:pl-8">
           {portfolioData.processSteps.map((step, index) => (
             <motion.li
               key={step.number}
@@ -220,9 +247,15 @@ export const ProcessAndWork: React.FC<ProcessAndWorkProps> = ({
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45, delay: index * 0.06 }}
-              className="group flex items-start gap-3.5 border-b border-white/[0.06] pb-5 last:border-b-0 last:pb-0 md:border-b-0 md:pb-0 lg:border-b lg:pb-5 lg:last:border-b-0 lg:last:pb-0"
+              className="group relative flex items-start gap-3.5 border-b border-white/[0.06] pb-5 last:border-b-0 last:pb-0 md:border-b-0 md:pb-0 lg:border-b lg:pb-5 lg:last:border-b-0 lg:last:pb-0"
             >
-              <span className="font-display text-[2rem] leading-[0.88] tracking-[0.02em] text-[#C82333] tabular-nums">
+              {/* Diamond timeline node marker (mobile & desktop stacked view) */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[10px] -left-[22px] h-[9px] w-[9px] rotate-45 border border-[#C82333] bg-[#0B090A] transition-colors duration-300 group-hover:bg-[#C82333] md:hidden lg:block"
+              />
+
+              <span className="font-display text-[2rem] leading-[0.88] tracking-[0.02em] text-[#C82333] tabular-nums transition-transform duration-300 group-hover:translate-x-0.5">
                 {step.number}
               </span>
 
@@ -256,7 +289,8 @@ export const ProcessAndWork: React.FC<ProcessAndWorkProps> = ({
               </div>
             </motion.li>
           ))}
-        </ol>
+          </ol>
+        </div>
       </div>
 
       {/* RIGHT 65%: FEATURED WORK (Filter tabs preserved + horizontal editorial slide deck) */}
@@ -266,7 +300,14 @@ export const ProcessAndWork: React.FC<ProcessAndWorkProps> = ({
             <h2 className="font-display text-[clamp(2rem,3vw,2.7rem)] leading-none tracking-[0.04em] text-[#EAE0D5] uppercase">
               FEATURED WORK
             </h2>
-            <div className="mt-3 h-[2px] w-12 bg-[#9E1B24]" aria-hidden="true" />
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-3 h-[2px] w-12 origin-left bg-[#9E1B24]"
+              aria-hidden="true"
+            />
           </div>
 
           <button
@@ -358,7 +399,8 @@ export const ProcessAndWork: React.FC<ProcessAndWorkProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectProject(project)}
-                    className={`group relative flex h-full w-full cursor-pointer flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C82333] ${
+                    onPointerMove={handleSpotlightMove}
+                    className={`group spotlight-hover relative flex h-full w-full cursor-pointer flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C82333] ${
                       isFocused ? 'editorial-card-active' : 'editorial-card'
                     }`}
                   >

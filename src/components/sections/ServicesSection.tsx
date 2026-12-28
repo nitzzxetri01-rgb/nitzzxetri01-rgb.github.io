@@ -8,6 +8,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { portfolioData, type ServiceId } from '../../data/portfolioData';
+import { handleSpotlightMove } from '../../utils/spotlight';
 import { AnimatedServiceIcon } from '../common/AnimatedServiceIcon';
 import { EditorialIcon } from '../common/EditorialIcon';
 
@@ -197,7 +198,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           <h2 className="font-display text-[clamp(2.1rem,3.4vw,3rem)] leading-none tracking-[0.04em] text-[#EAE0D5] uppercase">
             WHAT I DO
           </h2>
-          <div className="mt-3 h-[2px] w-14 bg-[#9E1B24]" aria-hidden="true" />
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-3 h-[2px] w-14 origin-left bg-[#9E1B24]"
+            aria-hidden="true"
+          />
         </div>
 
         <p className="max-w-md text-[11px] tracking-[0.12em] text-[#9E938E] uppercase sm:text-[12px]">
@@ -241,9 +249,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 }}
                 type="button"
                 onClick={() => handleCardClick(service.id, index)}
+                onPointerMove={handleSpotlightMove}
                 aria-expanded={isActive}
                 aria-controls="service-capabilities-panel"
-                className={`group relative flex min-h-[236px] w-[84%] max-w-[330px] shrink-0 snap-start cursor-pointer flex-col justify-between self-stretch p-5 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C82333] sm:p-6 md:w-[calc(46%-0.5rem)] md:max-w-none lg:min-h-0 lg:w-auto lg:shrink lg:p-4 xl:p-5 2xl:p-6 ${
+                className={`group spotlight-hover relative flex min-h-[236px] w-[84%] max-w-[330px] shrink-0 snap-start cursor-pointer flex-col justify-between self-stretch overflow-hidden p-5 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C82333] sm:p-6 md:w-[calc(46%-0.5rem)] md:max-w-none lg:min-h-0 lg:w-auto lg:shrink lg:p-4 xl:p-5 2xl:p-6 ${
                   isActive ? 'editorial-card-active' : 'editorial-card'
                 }`}
               >

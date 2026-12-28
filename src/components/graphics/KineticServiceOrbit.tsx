@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { portfolioData, type ServiceId } from '../../data/portfolioData';
 import { EditorialIcon } from '../common/EditorialIcon';
 import { RotatingStamp } from '../common/RotatingStamp';
@@ -66,16 +66,51 @@ export const KineticServiceOrbit: React.FC<KineticServiceOrbitProps> = ({
 }) => {
   const { personal, meta, services } = portfolioData;
 
+  const ringXRaw = useMotionValue(0);
+  const ringYRaw = useMotionValue(0);
+  const imgXRaw = useMotionValue(0);
+  const imgYRaw = useMotionValue(0);
+
+  const springCfg = { stiffness: 120, damping: 20, mass: 0.4 };
+  const ringX = useSpring(ringXRaw, springCfg);
+  const ringY = useSpring(ringYRaw, springCfg);
+  const imgX = useSpring(imgXRaw, springCfg);
+  const imgY = useSpring(imgYRaw, springCfg);
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    ringXRaw.set(nx * -14);
+    ringYRaw.set(ny * -10);
+    imgXRaw.set(nx * 8);
+    imgYRaw.set(ny * 5);
+  };
+
+  const handleLeave = () => {
+    ringXRaw.set(0);
+    ringYRaw.set(0);
+    imgXRaw.set(0);
+    imgYRaw.set(0);
+  };
+
   return (
-    <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[420px] xl:max-w-[440px]">
+    <div
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      className="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[420px] xl:max-w-[440px]"
+    >
       {/* Radiant crimson radial spotlight backdrop */}
-      <div
+      <motion.div
+        style={{ x: ringX, y: ringY }}
         className="pointer-events-none absolute top-[12%] left-1/2 h-[290px] w-[290px] -translate-x-1/2 rounded-full spotlight-crimson sm:h-[380px] sm:w-[380px] lg:h-[460px] lg:w-[460px]"
         aria-hidden="true"
       />
 
       {/* Slowly pulsing & counter-rotating concentric SVG orbit rings behind portrait */}
-      <svg
+      <motion.svg
+        style={{ x: ringX, y: ringY }}
         viewBox="0 0 420 420"
         fill="none"
         className="pointer-events-none absolute top-[6%] left-1/2 z-0 h-[88%] w-[92%] -translate-x-1/2"
@@ -114,7 +149,7 @@ export const KineticServiceOrbit: React.FC<KineticServiceOrbitProps> = ({
         <line x1="210" y1="398" x2="210" y2="414" stroke="rgba(200,35,51,0.55)" strokeWidth="1" />
         <line x1="6" y1="210" x2="22" y2="210" stroke="rgba(200,35,51,0.55)" strokeWidth="1" />
         <line x1="398" y1="210" x2="414" y2="210" stroke="rgba(200,35,51,0.55)" strokeWidth="1" />
-      </svg>
+      </motion.svg>
 
       {/* Slowly rotating circular text stamp on upper-right perimeter */}
       <RotatingStamp
@@ -123,13 +158,16 @@ export const KineticServiceOrbit: React.FC<KineticServiceOrbitProps> = ({
       />
 
       {/* Transparent cutout portrait of Nitesh Chettri */}
-      <div className="relative z-10 flex h-[360px] w-full items-end justify-center pt-3 sm:h-[420px] lg:h-[465px] xl:h-[490px]">
+      <motion.div
+        style={{ x: imgX, y: imgY }}
+        className="relative z-10 flex h-[360px] w-full items-end justify-center pt-3 sm:h-[420px] lg:h-[465px] xl:h-[490px]"
+      >
         <img
           src={personal.heroPortrait}
           alt={`${personal.fullName} — transparent editorial portrait`}
           className="cutout-bottom-fade relative z-10 h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_20px_38px_rgba(0,0,0,0.75)]"
         />
-      </div>
+      </motion.div>
 
       {/* 5 Clickable Animated Floating Service Icon Nodes */}
       {orbitPositions.map((pos) => {

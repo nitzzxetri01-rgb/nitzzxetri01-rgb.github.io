@@ -45,14 +45,14 @@
     background-color: var(--bg-obsidian);
     color: var(--text-ivory);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-obsidian);
     color: var(--text-ivory);
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
     position: relative;
   }
 
@@ -189,10 +189,76 @@
   scrollbar-width: none;
 }
 
+/* Interactive cursor-tracked radial spotlight inside cards (zero React re-renders) */
+.spotlight-hover {
+  position: relative;
+}
+.spotlight-hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(200, 35, 51, 0.14),
+    rgba(158, 27, 36, 0.04) 40%,
+    transparent 72%
+  );
+  z-index: 1;
+}
+.spotlight-hover:hover::after {
+  opacity: 1;
+}
+
+/* Offset anchor jumps below the sticky micro-nav */
+section[id],
+footer[id] {
+  scroll-margin-top: 52px;
+}
+
+/* Infinite editorial discipline marquee */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee-shell:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Subtle diagonal sheen on editorial portrait hover */
+@keyframes portrait-sheen {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.group:hover .portrait-sheen-bar {
+  animation: portrait-sheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-spin-slow,
   .animate-spin-reverse-slow,
-  .animate-crimson-pulse {
+  .animate-crimson-pulse,
+  .marquee-track {
+    animation: none;
+  }
+  .group:hover .portrait-sheen-bar {
     animation: none;
   }
 }

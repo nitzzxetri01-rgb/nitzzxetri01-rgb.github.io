@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { portfolioData, type ServiceId } from '../../data/portfolioData';
 import { EditorialIcon } from '../common/EditorialIcon';
 import { SignatureSvg } from '../common/SignatureSvg';
@@ -15,27 +15,42 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onSelectService,
 }) => {
   const { personal, heroStats, meta } = portfolioData;
+  const heroRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const mastheadY = useTransform(scrollYProgress, [0, 1], [0, -48]);
+  const mastheadOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.35]);
+  const orbitY = useTransform(scrollYProgress, [0, 1], [0, 26]);
 
   return (
     <section
+      ref={heroRef}
       id="top"
       className="relative overflow-hidden border-b border-white/[0.08] px-4 pt-5 pb-10 sm:px-8 sm:pt-6 sm:pb-12 lg:px-12 lg:pt-6 lg:pb-12"
     >
-      {/* Full-width condensed masthead */}
+      {/* Full-width condensed masthead with masked editorial rise & scroll drift */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full text-center select-none"
+        style={{ y: mastheadY, opacity: mastheadOpacity }}
+        className="relative z-10 w-full overflow-hidden text-center select-none"
       >
-        <h1 className="w-full font-display text-[clamp(3.85rem,17.5vw,13.6rem)] leading-[0.82] tracking-[-0.015em] text-[#EAE0D5] uppercase">
+        <motion.h1
+          initial={{ y: '88%', opacity: 0.01 }}
+          animate={{ y: '0%', opacity: 1 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full font-display text-[clamp(3.85rem,17.5vw,13.6rem)] leading-[0.82] tracking-[-0.015em] text-[#EAE0D5] uppercase"
+        >
           {meta.mastheadWord}
-        </h1>
+        </motion.h1>
       </motion.div>
 
-      {/* Subtle hairline connecting masthead to hero grid */}
-      <div
-        className="relative z-10 mt-4 h-[1px] w-full bg-gradient-to-r from-transparent via-white/[0.14] to-transparent sm:mt-5"
+      {/* Subtle animated hairline connecting masthead to hero grid */}
+      <motion.div
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.95, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 mt-4 h-[1px] w-full origin-center bg-gradient-to-r from-transparent via-white/[0.16] to-transparent sm:mt-5"
         aria-hidden="true"
       />
 
@@ -46,9 +61,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="relative z-20 mt-6 grid grid-cols-1 items-end gap-9 md:grid-cols-2 lg:mt-5 lg:grid-cols-[1fr_minmax(340px,440px)_1fr] lg:gap-8 xl:grid-cols-[1fr_460px_1fr] xl:gap-10">
         {/* CENTER FOCAL POINT: Transparent Portrait + 5 Animated Orbiting Service Nodes */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 18 }}
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          style={{ y: orbitY }}
+          transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           className="order-1 md:col-span-2 lg:order-2 lg:col-span-1"
         >
           <KineticServiceOrbit

@@ -1,4 +1,5 @@
 import niteshHeroCutout from '../assets/nitesh-hero-cutout.png';
+import niteshAboutPortrait from '../assets/nitesh-about-portrait.webp';
 
 export type ServiceId =
   | 'academic'
@@ -131,6 +132,7 @@ export const portfolioData = {
     lastName: 'CHETTRI',
     fullName: 'Nitesh Chettri',
     heroPortrait: niteshHeroCutout,
+    aboutPortrait: niteshAboutPortrait,
     credentialsLine:
       'CS Professional • Former Research Intern, Ministry of External Affairs • BBA (Finance) • NISM (VIII) • Navodayan',
     credentialChips: [
