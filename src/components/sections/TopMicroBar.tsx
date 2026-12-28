@@ -26,8 +26,8 @@ export const TopMicroBar: React.FC = () => {
             href={personal.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open Nitesh Chettri's LinkedIn profile"
-            title="LinkedIn Profile"
+            aria-label="Open Nitesh Chettri's LinkedIn profile and CV"
+            title="LinkedIn — Profile & CV"
             className="flex h-11 w-11 shrink-0 items-center justify-center border border-white/[0.1] bg-[#151112] text-[#EAE0D5] transition-colors hover:border-[#C82333] hover:text-[#C82333] sm:h-8 sm:w-8"
           >
             <LinkedInGlyph className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={1.6} />

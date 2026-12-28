@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Mail, MapPin, Send } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Send } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { portfolioData } from '../../data/portfolioData';
 import { LinkedInGlyph } from '../common/LinkedInGlyph';
@@ -67,12 +67,21 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
                   href={personal.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Open Nitesh Chettri's LinkedIn profile and CV"
                   className="group flex min-h-[44px] items-center justify-center gap-3 text-[13px] text-[#EAE0D5]/90 transition-colors hover:text-white md:min-h-0 md:justify-start"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-white/[0.08] bg-[#151112] transition-colors group-hover:border-[#C82333]">
                     <LinkedInGlyph className="h-4 w-4 text-[#C82333]" strokeWidth={1.5} />
                   </span>
-                  <span className="truncate">{personal.linkedinDisplay}</span>
+                  <span className="flex flex-col items-start text-left leading-tight">
+                    <span className="inline-flex items-center gap-1 underline decoration-[#9E1B24]/65 underline-offset-4 transition-colors group-hover:decoration-[#C82333]">
+                      <span>{personal.linkedinDisplay}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#C82333] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                    <span className="mt-1 text-[11px] text-[#9E938E]">
+                      View profile &amp; CV
+                    </span>
+                  </span>
                 </a>
               </li>
             </ul>
@@ -125,7 +134,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
                   <span className="sm:hidden">Tap or Scan — LinkedIn</span>
                 </span>
                 <span className="mt-0.5 text-[10px] tracking-[0.06em] text-[#9E938E]">
-                  Connect directly
+                  View CV &amp; connect
                 </span>
               </a>
 

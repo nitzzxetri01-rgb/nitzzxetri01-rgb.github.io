@@ -155,7 +155,7 @@ export const portfolioData = {
     location: 'Kolkata, West Bengal, India',
     email: 'niteshch27@gmail.com',
     emailHref: 'mailto:niteshch27@gmail.com',
-    linkedinDisplay: 'linkedin.com/in/nitesh-chettri-461854227',
+    linkedinDisplay: 'LinkedIn',
     linkedinUrl: 'https://www.linkedin.com/in/nitesh-chettri-461854227/',
     directInquiryUrl:
       'mailto:niteshch27@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20Nitesh%20Chettri',
