@@ -153,13 +153,13 @@ export const portfolioData = {
     heroBio:
       'Bridging structured academic research, corporate governance precision, and modern full-stack digital & AI automation solutions for founders, institutions, and global clients.',
     location: 'Kolkata, West Bengal, India',
-    email: 'nitzzxetri01@gmail.com',
-    emailHref: 'mailto:nitzzxetri01@gmail.com',
+    email: 'niteshch27@gmail.com',
+    emailHref: 'mailto:niteshch27@gmail.com',
     linkedinDisplay: 'linkedin.com/in/nitesh-chettri-461854227',
     linkedinUrl: 'https://www.linkedin.com/in/nitesh-chettri-461854227/',
     directInquiryUrl:
-      'mailto:nitzzxetri01@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20Nitesh%20Chettri',
-    formEndpoint: 'https://formsubmit.co/ajax/nitzzxetri01@gmail.com',
+      'mailto:niteshch27@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20Nitesh%20Chettri',
+    formEndpoint: 'https://formsubmit.co/ajax/niteshch27@gmail.com',
     footerCta:
       'Available for web builds, academic research, visual identity, motion graphics, and AI automation systems. Let’s build something lasting.',
     footerMotto: 'STRATEGY IN RESEARCH. PRECISION IN EXECUTION.',

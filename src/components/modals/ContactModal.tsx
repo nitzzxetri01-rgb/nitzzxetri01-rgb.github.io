@@ -107,7 +107,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({
       });
 
       const data = await response.json().catch(() => null);
-      if (!response.ok || (data && data.success === 'false')) {
+      if (
+        !response.ok ||
+        (data && (data.success === 'false' || data.success === false))
+      ) {
         throw new Error(
           data?.message || 'Unable to send your message automatically right now.',
         );
